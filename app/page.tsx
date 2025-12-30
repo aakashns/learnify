@@ -82,6 +82,12 @@ export default function Home() {
     console.log('🎬 Starting learning journey with:')
     console.log('  - Topic:', topic)
     console.log('  - Depth:', depth)
+    if (!lessons.length) {
+      console.error('❌ Cannot start learning: no lessons available')
+      setError("No lessons found. Please regenerate your plan.")
+      setCurrentScreen("plan")
+      return
+    }
     console.log('  - Current lesson:', lessons[0].title)
     
     setCurrentLessonIndex(0)

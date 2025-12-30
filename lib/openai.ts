@@ -12,6 +12,21 @@ export interface LessonPlanData {
   duration: number
 }
 
+function extractJsonArray(text: string): string {
+  // Common failure mode: models wrap JSON in ```json ... ``` or add commentary.
+  // We try to extract the first top-level JSON array from the text.
+  const trimmed = text.trim()
+  const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i)
+  const candidate = (fenceMatch?.[1] ?? trimmed).trim()
+
+  const start = candidate.indexOf('[')
+  const end = candidate.lastIndexOf(']')
+  if (start === -1 || end === -1 || end <= start) {
+    throw new Error('OpenAI response did not contain a JSON array')
+  }
+  return candidate.slice(start, end + 1)
+}
+
 export async function generateLessonPlan(topic: string, depth: string): Promise<LessonPlanData[]> {
   console.log('🤖 OpenAI generateLessonPlan called with:')
   console.log('  - Topic:', topic)
@@ -101,8 +116,8 @@ The lesson sequence should feel like a guided journey from "I've never heard of 
     }
 
     console.log('🔄 Parsing JSON response...')
-    // Parse the JSON response
-    const lessons = JSON.parse(response) as LessonPlanData[]
+    const json = extractJsonArray(response)
+    const lessons = JSON.parse(json) as LessonPlanData[]
     
     console.log('📚 Parsed lessons:')
     lessons.forEach((lesson, index) => {
